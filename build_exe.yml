@@ -1,0 +1,46 @@
+name: Build EXE
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build EXE
+        run: |
+          pyinstaller --onefile --noconsole --icon="logo.png" `
+            --add-data "logo.png;." `
+            --name "LungVolumeChange" `
+            --hidden-import PySide6.QtCore `
+            --hidden-import PySide6.QtWidgets `
+            --hidden-import PySide6.QtGui `
+            --hidden-import PyCt6 `
+            --hidden-import SimpleITK `
+            --hidden-import pydicom `
+            --hidden-import numpy `
+            --collect-submodules matplotlib `
+            --collect-submodules PyCt6 `
+            app_pyct6.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: LungVolumeChange
+          path: dist/LungVolumeChange.exe
+          compression-level: 9

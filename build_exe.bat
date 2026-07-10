@@ -17,16 +17,15 @@ echo [1/3] Building EXE with PyInstaller ...
 pyinstaller --onefile --noconsole --icon="logo.png" ^
     --add-data "logo.png;." ^
     --name "LungVolumeChange" ^
+    --collect-all PyCt6 ^
     --hidden-import PySide6.QtCore ^
     --hidden-import PySide6.QtWidgets ^
     --hidden-import PySide6.QtGui ^
-    --hidden-import PyCt6 ^
     --hidden-import SimpleITK ^
     --hidden-import pydicom ^
     --hidden-import numpy ^
     --hidden-import matplotlib ^
     --collect-submodules matplotlib ^
-    --collect-submodules PyCt6 ^
     app_pyct6.py
 
 if errorlevel 1 (

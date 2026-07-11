@@ -1,0 +1,65 @@
+name: Build macOS DMG
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build-dmg:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install system dependencies
+        run: |
+          brew install create-dmg
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build App Bundle with PyInstaller
+        run: |
+          pyinstaller --onedir --windowed --icon="logo.png" \
+            --add-data "logo.png:." \
+            --name "LungVolumeChange" \
+            --hidden-import PySide6.QtCore \
+            --hidden-import PySide6.QtWidgets \
+            --hidden-import PySide6.QtGui \
+            --hidden-import SimpleITK \
+            --hidden-import pydicom \
+            --hidden-import numpy \
+            --collect-submodules matplotlib \
+            --osx-bundle-identifier "com.lungvc.heatmap" \
+            app_qfluent.py
+
+      - name: Create DMG
+        run: |
+          mkdir -p dist/dmg
+          cp -R "dist/LungVolumeChange.app" dist/dmg/
+          ln -s /Applications dist/dmg/Applications
+          create-dmg \
+            --volname "Lung Volume Change" \
+            --volicon "logo.png" \
+            --window-pos 200 120 \
+            --window-size 600 400 \
+            --icon-size 100 \
+            --icon "LungVolumeChange.app" 200 190 \
+            --hide-extension "LungVolumeChange.app" \
+            --app-drop-link 400 185 \
+            "dist/LungVolumeChange.dmg" \
+            "dist/dmg/"
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: LungVolumeChange-macOS
+          path: dist/LungVolumeChange.dmg
+          compression-level: 9

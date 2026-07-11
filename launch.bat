@@ -5,4 +5,4 @@ call conda activate mar 2>nul || (
     pause
     exit /b 1
 )
-start "" pythonw.exe "%~dp0app_pyct6.py"
+start "" pythonw.exe "%~dp0app_qfluent.py"

@@ -17,7 +17,6 @@ echo [1/3] Building EXE with PyInstaller ...
 pyinstaller --onefile --noconsole --icon="logo.png" ^
     --add-data "logo.png;." ^
     --name "LungVolumeChange" ^
-    --collect-all PyCt6 ^
     --hidden-import PySide6.QtCore ^
     --hidden-import PySide6.QtWidgets ^
     --hidden-import PySide6.QtGui ^
@@ -26,7 +25,7 @@ pyinstaller --onefile --noconsole --icon="logo.png" ^
     --hidden-import numpy ^
     --hidden-import matplotlib ^
     --collect-submodules matplotlib ^
-    app_pyct6.py
+    app_qfluent.py
 
 if errorlevel 1 (
     echo [ERROR] Build failed!
